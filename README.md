@@ -26,6 +26,16 @@ Openphigs uses by default GLEW. Switching between GLEW and Epoxy is supported by
 NO_GLEW=1 make
 ```
 
+### OpenGL on macOS
+OpenPHIGS uses the Mesa libraries from Homebrew (`brew install mesa mesa-glu`) and XQuartz. A GLEW which works with them is built into the OpenPHIGS library. Its sources are downloaded, unless their location is given with -DGLEW_SOURCE_DIR=<path>. To go back to Apple's OpenGL framework and the GLEW from Homebrew, configure with
+```
+make OPENPHIGS_OPTS="-DUSE_MESA=OFF"
+```
+By default programs use Apple's driver, which only supports shader version 120 and no order independent rendering. The software renderer of Mesa supports both shader version 430 and order independent rendering. It is slower, and is selected at run time with
+```
+export GALLIUM_DRIVER=llvmpipe
+```
+
 ### Switching between Xaw and Motif Widgets
 By default, widgets will use Motif. To switch to Xaw, make sure that cmake is configure without the -DMotif switch. Take a look at the top level CMakeLists.txt file
 

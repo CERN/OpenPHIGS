@@ -21,6 +21,7 @@
 ******************************************************************************/
 
 #include <stdio.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
 #include <X11/StringDefs.h>
@@ -161,6 +162,45 @@ int X11ErrorHandler(Display * display, XErrorEvent * error)
   return 0;
 }
 /*******************************************************************************
+ * wait_for_window_size
+ *
+ * DESCR:       Wait until the window manager is done with resizing a new window.
+ *              If the requested window does not fit on the screen, some window
+ *              managers, for example the one of XQuartz, reduce its size only
+ *              after it has been exposed. The size is final if it did not change
+ *              for 100ms. Give up after one second. Expose events are left in
+ *              the queue.
+ * RETURNS:     N/A
+ */
+
+#define WINDOW_SIZE_STEP_US   5000
+#define WINDOW_SIZE_QUIET_US  100000
+#define WINDOW_SIZE_MAX_US    1000000
+
+static void wait_for_window_size(
+                                 Display *display,
+                                 Window window
+                                 )
+{
+  XEvent event;
+  int quiet = 0;
+  int total = 0;
+
+  while (quiet < WINDOW_SIZE_QUIET_US && total < WINDOW_SIZE_MAX_US) {
+    while (XCheckTypedWindowEvent(display, window, ConfigureNotify, &event)) {
+      quiet = 0;
+    }
+    usleep(WINDOW_SIZE_STEP_US);
+    quiet += WINDOW_SIZE_STEP_US;
+    total += WINDOW_SIZE_STEP_US;
+  }
+  /* remove what is left from selecting structure events */
+  while (XCheckTypedWindowEvent(display, window, ConfigureNotify, &event));
+  while (XCheckTypedWindowEvent(display, window, MapNotify, &event));
+  while (XCheckTypedWindowEvent(display, window, ReparentNotify, &event));
+}
+
+/*******************************************************************************
  * phg_wsx_setup_tool
  *
  * DESCR:       Create window
@@ -233,11 +273,13 @@ int phg_wsx_setup_tool(
         XSetStandardProperties(display, drawable_id, xdt->tool.label,
                                xdt->tool.icon_label, None, NULL, 0,
                                &size_hints);
-        XSelectInput(display, drawable_id, (long) ExposureMask);
+        XSelectInput(display, drawable_id,
+                     (long) (ExposureMask | StructureNotifyMask));
         XMapWindow(display, drawable_id);
         XSync(display, False);
 
         XWindowEvent(display, drawable_id, ExposureMask, &event);
+        wait_for_window_size(display, drawable_id);
         XSelectInput(display, drawable_id, (long) 0);
         ws->drawable_id = drawable_id;
         /* Initialize renderer */

@@ -129,6 +129,12 @@ SET(OPHIGS_ALL
   ${P_CP_SRCS}
 )
 
+if (OPENPHIGS_GLEW_SOURCE)
+  list(APPEND OPHIGS_ALL ${OPENPHIGS_GLEW_SOURCE})
+  set_source_files_properties(${OPENPHIGS_GLEW_SOURCE} PROPERTIES
+    COMPILE_DEFINITIONS "GLEW_APPLE_GLX;GLEW_NO_GLU")
+endif()
+
 add_library(phigs-obj OBJECT ${OPHIGS_ALL})
 set_target_properties(phigs-obj PROPERTIES POSITION_INDEPENDENT_CODE ON)
 add_library(phigs STATIC $<TARGET_OBJECTS:phigs-obj>)

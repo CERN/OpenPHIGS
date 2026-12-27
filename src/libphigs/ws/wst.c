@@ -40,7 +40,7 @@ Wst* phg_wst_create(
 {
    Wst *wst;
 
-   wst = (Wst *) malloc(sizeof(Wst));
+   wst = (Wst *) calloc(1, sizeof(Wst));
    if (wst == NULL) {
       ERR_REPORT(erh, ERR900);
    }

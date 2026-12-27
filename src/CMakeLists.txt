@@ -4,6 +4,12 @@ include(GNUInstallDirs)
 
 SET(CMAKE_MODULE_PATH ${PHIGS_SOURCE_DIR}/cmake)
 
+# macOS: use Mesa from Homebrew rather than Apple's OpenGL framework
+option(USE_MESA "Use Mesa from Homebrew on macOS (needs USE_GLEW)" ON)
+if (APPLE AND USE_GLEW AND USE_MESA)
+  include(MacOSMesa)
+endif()
+
 FIND_PACKAGE(PNG REQUIRED)
 FIND_PACKAGE(OpenGL REQUIRED)
 FIND_PACKAGE(X11 REQUIRED)
@@ -11,6 +17,10 @@ FIND_PACKAGE(XMU REQUIRED)
 FIND_PACKAGE(Motif REQUIRED)
 FIND_PACKAGE(GLEW)
 FIND_PACKAGE(epoxy)
+if (OPENPHIGS_GLEW_SOURCE)
+  # GLEW is part of the phigs library
+  set(GLEW_LIBRARIES "")
+endif()
 FIND_LIBRARY(MATH_LIBRARY m)
 
 option(USE_ASAN "Enable AddressSanitizer for memory leak and error detection" OFF)
@@ -104,7 +114,13 @@ endif()
 
 set(CMAKE_VERBOSE_MAKEFILE ON)
 
-if (APPLE)
+if (OPENPHIGS_GLEW_SOURCE)
+INCLUDE_DIRECTORIES(BEFORE
+    ${OPENPHIGS_MESA_INCLUDE}
+    ${PHIGS_SOURCE_DIR}/include/phigs
+    )
+    set (XLIBS "-L${OPENPHIGS_MESA_LIBDIR} -lX11 -lGL")
+elseif (APPLE)
 INCLUDE_DIRECTORIES(
     /opt/X11/include
     ${PHIGS_SOURCE_DIR}/include/phigs

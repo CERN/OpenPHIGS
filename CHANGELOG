@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 * macOS: link with Mesa from Homebrew instead of Apple's OpenGL framework, and build GLEW into the library
 * Fix a random crash when closing PHIGS
+* Fix missing upper part of the display if the window manager reduces the window size, for example on macOS
 
 ### Removed
 

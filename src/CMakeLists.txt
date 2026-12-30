@@ -14,7 +14,41 @@ FIND_PACKAGE(PNG REQUIRED)
 FIND_PACKAGE(OpenGL REQUIRED)
 FIND_PACKAGE(X11 REQUIRED)
 FIND_PACKAGE(XMU REQUIRED)
-FIND_PACKAGE(Motif REQUIRED)
+
+set(PHIGS_WIDGET_TOOLKIT "Motif" CACHE STRING "GUI toolkit: Motif, Xaw, or GTK4")
+set_property(CACHE PHIGS_WIDGET_TOOLKIT PROPERTY STRINGS Motif Xaw GTK4)
+option(USE_GTK4 "Use GTK4 for input and message widgets" OFF)
+option(USE_XAW "Use Xaw instead of Motif" OFF)
+if(USE_GTK4)
+  set(PHIGS_WIDGET_TOOLKIT "GTK4")
+elseif(USE_XAW)
+  set(PHIGS_WIDGET_TOOLKIT "Xaw")
+endif()
+string(TOUPPER "${PHIGS_WIDGET_TOOLKIT}" PHIGS_WIDGET_TOOLKIT_UPPER)
+
+set(PHIGS_WIDGET_LIBRARIES "")
+set(PHIGS_XAW_LIBRARY "")
+set(PHIGS_XT_LIBRARY "")
+if(PHIGS_WIDGET_TOOLKIT_UPPER STREQUAL "MOTIF")
+  FIND_PACKAGE(Motif REQUIRED)
+  set(PHIGS_WIDGET_LIBRARIES ${MOTIF_LIBRARIES})
+  set(PHIGS_XT_LIBRARY ${X11_Xt_LIB})
+  add_definitions(-DPHIGS_WITH_MOTIF -DMOTIF)
+elseif(PHIGS_WIDGET_TOOLKIT_UPPER STREQUAL "XAW")
+  set(PHIGS_WIDGET_LIBRARIES ${X11_Xaw_LIB})
+  set(PHIGS_XAW_LIBRARY ${X11_Xaw_LIB})
+  set(PHIGS_XT_LIBRARY ${X11_Xt_LIB})
+  add_definitions(-DPHIGS_WITH_XAW)
+elseif(PHIGS_WIDGET_TOOLKIT_UPPER STREQUAL "GTK4")
+  FIND_PACKAGE(PkgConfig REQUIRED)
+  PKG_CHECK_MODULES(GTK4 REQUIRED IMPORTED_TARGET gtk4)
+  set(PHIGS_WIDGET_LIBRARIES PkgConfig::GTK4)
+  add_definitions(-DPHIGS_WITH_GTK4)
+else()
+  message(FATAL_ERROR "Unsupported PHIGS_WIDGET_TOOLKIT '${PHIGS_WIDGET_TOOLKIT}'. Use Motif, Xaw, or GTK4.")
+endif()
+message(STATUS "PHIGS: GUI toolkit=${PHIGS_WIDGET_TOOLKIT}")
+
 FIND_PACKAGE(GLEW)
 FIND_PACKAGE(epoxy)
 if (OPENPHIGS_GLEW_SOURCE)
@@ -71,9 +105,6 @@ add_definitions(-g)
 # add_definitions(-DDEBUGINP)
 # add_definitions(-DDEBUGCL)
 #
-# use Motif widgets rather than Xaw
-add_definitions(-DMOTIF)
-
 # use GLEW or epoxy
 if (USE_GLEW)
   add_definitions(-DGLEW)
@@ -90,12 +121,12 @@ add_definitions(-DGLEW)
 set (GL_INCLUDES ${GL2PS_INCLUDE_DIR})
 
 message(STATUS "GL Includes=${GL_INCLUDES}")
-include_directories(${X11_INCLUDE_DIR} ${MOTIF_INCLUDE_DIR} ${GL_INCLUDES})
+include_directories(${X11_INCLUDE_DIR} ${MOTIF_INCLUDE_DIR} ${GTK4_INCLUDE_DIRS} ${GL_INCLUDES})
 
 # Default settings
-SET(CMAKE_C_FLAGS  "$ENV{CFLAGS} -DMOTIF -g -O0 -fPIC -Wno-deprecated-non-prototype")
-SET(CMAKE_CXX_FLAGS "$ENV{CXXFLAGS} -DMOTIF -g -O0  -fPIC -Wno-deprecated-non-prototype")
-SET(CMAKE_Fortran_FLAGS "$ENV{FFLAGS} -DMOTIF -finit-local-zero -g -O0 -fPIC")
+SET(CMAKE_C_FLAGS  "$ENV{CFLAGS} -g -O0 -fPIC -Wno-deprecated-non-prototype")
+SET(CMAKE_CXX_FLAGS "$ENV{CXXFLAGS} -g -O0  -fPIC -Wno-deprecated-non-prototype")
+SET(CMAKE_Fortran_FLAGS "$ENV{FFLAGS} -finit-local-zero -g -O0 -fPIC")
 SET(CMAKE_EXE_LINKER_FLAGS "$ENV{LDFLAGS}")
 
 # Use this for memory debugging. Call as e.g. LSAN_OPTIONS=suppressions=lsan.supp  distrib/tests_c/test_c7 
@@ -137,11 +168,11 @@ if (USE_GLEW)
   SET(PHIGS_LIBRARIES
       phigs
       ${XLIBS}
-      ${MOTIF_LIBRARIES}
+      ${PHIGS_WIDGET_LIBRARIES}
       ${XMU_LIBRARY}
       ${PNG_LIBRARY}
-      ${X11_Xaw_LIB}
-      ${X11_Xt_LIB}
+      ${PHIGS_XAW_LIBRARY}
+      ${PHIGS_XT_LIBRARY}
       ${X11_LIBRARIES}
       ${GLEW_LIBRARIES}
       ${OPENGL_LIBRARIES}
@@ -152,11 +183,11 @@ else()
   SET(PHIGS_LIBRARIES
       phigs
       ${XLIBS}
-      ${MOTIF_LIBRARIES}
+      ${PHIGS_WIDGET_LIBRARIES}
       ${XMU_LIBRARY}
       ${PNG_LIBRARY}
-      ${X11_Xaw_LIB}
-      ${X11_Xt_LIB}
+      ${PHIGS_XAW_LIBRARY}
+      ${PHIGS_XT_LIBRARY}
       ${X11_LIBRARIES}
       ${OPENGL_LIBRARIES}
       ${Epoxy_LIBRARY}

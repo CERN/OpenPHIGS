@@ -18,18 +18,19 @@ jobs:
       fail-fast: false
       matrix:
         asan: [ON, OFF]
+        toolkit: [Motif, Xaw, GTK4]
 
     steps:
     - uses: actions/checkout@v5
 
     - name: dependencies
-      run: brew reinstall gcc; brew install --cask xquartz; brew install mesa mesa-glu glfw tcsh glew openmotif libXaw gl2ps
+      run: brew reinstall gcc; brew install --cask xquartz; brew install mesa mesa-glu glfw tcsh glew openmotif libXaw gtk4 gl2ps
 
     - name: clean
       run: make clean
 
     - name: configure
-      run: make config OPENPHIGS_OPTS="-DUSE_ASAN=${{ matrix.asan }}"
+      run: make config OPENPHIGS_OPTS="-DUSE_ASAN=${{ matrix.asan }} -DPHIGS_WIDGET_TOOLKIT=${{ matrix.toolkit }}"
 
     - name: Build
       run: make build

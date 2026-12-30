@@ -53,12 +53,54 @@ SOFTWARE.
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "phg.h"
 #include "ws_type.h"
 #include "sin.h"
 #include "private/sinP.h"
 
+#ifdef PHIGS_WITH_GTK4
+#include <gtk/gtk.h>
+
+static int gtk_init_string(Sin_input_device *device, Sin_dev_init_data *new_data)
+{
+    (void)new_data;
+    device->item_handle.string.shell = NULL;
+    device->item_handle.string.pane = NULL;
+    device->item_handle.string.textw = NULL;
+    return 0;
+}
+
+static void gtk_enable_string(Sin_input_device *device)
+{
+    (void)device;
+    fprintf(stderr, "OpenPHIGS GTK4 string support is not implemented yet\n");
+}
+
+static void gtk_disable_string(Sin_input_device *device)
+{
+    (void)device;
+}
+
+static void gtk_destroy_string(Sin_input_device *device)
+{
+    (void)device;
+}
+
+void phg_sin_dev_boot_string(Sin_input_device *dev)
+{
+    dev->dev_ops.reset = NULL;
+    dev->dev_ops.sample = NULL;
+    dev->dev_ops.resize = NULL;
+    dev->dev_ops.repaint = NULL;
+    dev->dev_ops.destroy = gtk_destroy_string;
+    dev->dev_ops.create = NULL;
+    dev->dev_ops.init = gtk_init_string;
+    dev->dev_ops.enable = gtk_enable_string;
+    dev->dev_ops.disable = gtk_disable_string;
+}
+#else
 #include <X11/StringDefs.h>
 #include <X11/Shell.h>
 #ifdef MOTIF
@@ -464,3 +506,4 @@ void phg_sin_dev_boot_string(
     break;
   }
 }
+#endif

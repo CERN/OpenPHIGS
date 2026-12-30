@@ -53,12 +53,53 @@ SOFTWARE.
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 #include "phg.h"
 #include "ws_type.h"
 #include "sin.h"
 #include "private/sinP.h"
 
+#ifdef PHIGS_WITH_GTK4
+#include <gtk/gtk.h>
+
+static int gtk_init_valuator(Sin_input_device *device, Sin_dev_init_data *new_data)
+{
+    (void)new_data;
+    device->item_handle.valuator.pane = NULL;
+    device->item_handle.valuator.box = NULL;
+    device->item_handle.valuator.shell = NULL;
+    device->item_handle.valuator.label = NULL;
+    device->item_handle.valuator.value = NULL;
+    device->item_handle.valuator.low = NULL;
+    device->item_handle.valuator.scrollbar = NULL;
+    device->item_handle.valuator.high = NULL;
+    return 0;
+}
+
+static void gtk_enable_valuator(Sin_input_device *device)
+{
+    fprintf(stderr, "OpenPHIGS GTK4 valuator support is not implemented yet\n");
+}
+
+static void gtk_disable_valuator(Sin_input_device *device)
+{
+    (void)device;
+}
+
+void phg_sin_dev_boot_valuator(Sin_input_device *dev)
+{
+    dev->dev_ops.reset = NULL;
+    dev->dev_ops.sample = NULL;
+    dev->dev_ops.resize = NULL;
+    dev->dev_ops.repaint = NULL;
+    dev->dev_ops.destroy = NULL;
+    dev->dev_ops.create = NULL;
+    dev->dev_ops.init = gtk_init_valuator;
+    dev->dev_ops.enable = gtk_enable_valuator;
+    dev->dev_ops.disable = gtk_disable_valuator;
+}
+#else
 #include <X11/StringDefs.h>
 #include <X11/Shell.h>
 #ifdef MOTIF
@@ -558,3 +599,4 @@ void phg_sin_dev_boot_valuator(
     break;
   }
 }
+#endif

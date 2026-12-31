@@ -59,7 +59,23 @@ SOFTWARE.
 #include "private/wsxP.h"
 #ifdef PHIGS_WITH_GTK4
 #include <gtk/gtk.h>
+#else
+#include <X11/IntrinsicI.h>
+#include <X11/StringDefs.h>
+#include <X11/Shell.h>
+#ifdef MOTIF
+#include <Xm/Frame.h>
+#include <Xm/Label.h>
+#include <Xm/PanedW.h>
+#include <Xm/PushB.h>
+#else
+#include <X11/Xaw/Box.h>
+#include <X11/Xaw/Label.h>
+#include <X11/Xaw/Command.h>
+#endif
+#endif
 
+#ifdef PHIGS_WITH_GTK4
 int done_pressed = 0;
 
 static void gtk_done_button(GtkWidget *button, gpointer user_data)
@@ -107,19 +123,6 @@ void phg_wsx_pm_create_message_win(Ws *ws)
     (void)ws;
 }
 #else
-#include <X11/IntrinsicI.h>
-#include <X11/StringDefs.h>
-#include <X11/Shell.h>
-#ifdef MOTIF
-#include <Xm/Frame.h>
-#include <Xm/Label.h>
-#include <Xm/PanedW.h>
-#include <Xm/PushB.h>
-#else
-#include <X11/Xaw/Box.h>
-#include <X11/Xaw/Label.h>
-#include <X11/Xaw/Command.h>
-#endif
 
 int done_pressed = 0;
 

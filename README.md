@@ -36,8 +36,13 @@ By default programs use Apple's driver, which only supports shader version 120 a
 export GALLIUM_DRIVER=llvmpipe
 ```
 
-### Switching between Xaw and Motif Widgets
-By default, widgets will use Motif. To switch to Xaw, make sure that cmake is configure without the -DMotif switch. Take a look at the top level CMakeLists.txt file
+### Selecting a widget toolkit
+Motif is the default widget toolkit. Select Xaw or GTK4 at configure time:
+```
+make OPENPHIGS_OPTS="-DPHIGS_WIDGET_TOOLKIT=Xaw"
+make OPENPHIGS_OPTS="-DPHIGS_WIDGET_TOOLKIT=GTK4"
+```
+GTK4 builds require the `gtk4` development package. Motif and Xaw builds require their corresponding X11 toolkit development packages.
 
 ## Extensions
 Some extensions have been implemented, specifically for the Fortran bindings, to support the DELPHI and OPAL event displays.

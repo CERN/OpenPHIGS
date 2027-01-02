@@ -57,6 +57,9 @@ SOFTWARE.
 #include "cp.h"
 #include "ws.h"
 #include "private/wsxP.h"
+#ifdef PHIGS_WITH_GTK4
+#include <gtk/gtk.h>
+#else
 #include <X11/IntrinsicI.h>
 #include <X11/StringDefs.h>
 #include <X11/Shell.h>
@@ -70,6 +73,56 @@ SOFTWARE.
 #include <X11/Xaw/Label.h>
 #include <X11/Xaw/Command.h>
 #endif
+#endif
+
+#ifdef PHIGS_WITH_GTK4
+int done_pressed = 0;
+
+static void gtk_done_button(GtkWidget *button, gpointer user_data)
+{
+    GtkWindow *window = GTK_WINDOW(user_data);
+    (void)button;
+    done_pressed = 1;
+    gtk_window_destroy(window);
+}
+
+void create_message_win(Ws *ws)
+{
+    (void)ws;
+}
+
+void phg_wsb_message(Ws *ws, Phg_args_message *args)
+{
+    GtkWidget *window = gtk_window_new();
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    GtkWidget *label;
+    GtkWidget *button;
+
+    (void)ws;
+    gtk_window_set_title(GTK_WINDOW(window), "OpenPHIGS message");
+    gtk_window_set_default_size(GTK_WINDOW(window), 400, 100);
+
+    label = gtk_label_new(args->msg_length > 0 ? args->msg : "");
+    gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_box_append(GTK_BOX(box), label);
+
+    button = gtk_button_new_with_label("OK");
+    g_signal_connect(button, "clicked", G_CALLBACK(gtk_done_button), window);
+    gtk_box_append(GTK_BOX(box), button);
+    gtk_window_set_child(GTK_WINDOW(window), box);
+
+    done_pressed = 0;
+    gtk_window_present(GTK_WINDOW(window));
+    while (!done_pressed) {
+        g_main_context_iteration(NULL, TRUE);
+    }
+}
+
+void phg_wsx_pm_create_message_win(Ws *ws)
+{
+    (void)ws;
+}
+#else
 
 int done_pressed = 0;
 
@@ -198,4 +251,5 @@ void phg_wsx_pm_create_message_win( ws )
     ws->message = message;
 }
 
+#endif
 #endif
